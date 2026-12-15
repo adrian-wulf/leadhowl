@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose a change or a new source, channel or setting
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leadhowl is small on purpose and only reads and notifies. [CONTRIBUTING.md](https://github.com/adrian-wulf/leadhowl/blob/main/CONTRIBUTING.md) lists what will not be merged.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should Leadhowl do instead? A rough idea is enough.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: House rules
+      options:
+        - label: This does not add posting, messaging, fake-account support or ways around platform security (see CONTRIBUTING.md)
+          required: true

@@ -1,0 +1,24 @@
+# Weekly update pull requests. Minor and patch updates arrive together; a major update gets its own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        # undici's SOCKS5 support is experimental: its updates come alone, so the proxy tests judge them.
+        exclude-patterns: ["undici"]
+        update-types: [minor, patch]

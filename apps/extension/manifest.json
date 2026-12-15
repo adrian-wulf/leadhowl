@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Leadhowl",
+  "version": "0.1.0",
+  "description": "Lead alerts from your Facebook groups: get a ping when someone asks for what you sell. Read-only. Not affiliated with Meta.",
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Leadhowl"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "notifications",
+    "tabs",
+    "scripting",
+    "cookies"
+  ],
+  "host_permissions": [
+    "https://*.facebook.com/*",
+    "https://api.telegram.org/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

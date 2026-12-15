@@ -1,0 +1,64 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+# A newer push to the same branch or pull request replaces the run that is still going.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    services:
+      # A throwaway database for the server's smoke test (migrations and queries on a real Postgres).
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: leadhowl
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: leadhowl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U leadhowl -d leadhowl_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The worker's browser tests run against the Chrome that ships with the runner.
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      # Built first: one core test loads the built extension.
+      - run: npm run build:extension
+      # Without the browser the worker tests are skipped, not failed: stop here instead.
+      - run: test -x "$CHROMIUM_PATH"
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://leadhowl:ci-only-password@localhost:5432/leadhowl_test
+
+  # Builds both images the way docker compose does, without pushing them anywhere.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build .
+      - run: docker build -f apps/worker/Dockerfile .

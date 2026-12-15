@@ -1,0 +1,17 @@
+{
+  "name": "@leadhowl/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Server-side collector: reads Facebook groups with a headless browser and reports posts to the Leadhowl server",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@leadhowl/core": "0.1.0",
+    "playwright-core": "1.65.2",
+    "proxy-chain": "3.0.3"
+  }
+}

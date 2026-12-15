@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work the way the README says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Before you paste a log, a screenshot or a config file, remove tokens, cookies, proxy credentials and other people's personal data.
+        Security problems do not belong here: report them privately, as [SECURITY.md](https://github.com/adrian-wulf/leadhowl/blob/main/SECURITY.md) describes.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: The steps, one by one, so that someone else can repeat them.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: For example 0.1.0, or the output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install mode
+      options:
+        - Docker
+        - Native (npm)
+        - Extension only
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: For example the end of `docker compose logs server`, or the extension's console. Shown as plain text.
+      render: text
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed tokens, cookies, proxy credentials and other people's personal data (names, profile links, post texts) from everything I pasted
+          required: true

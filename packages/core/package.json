@@ -1,0 +1,10 @@
+{
+  "name": "@leadhowl/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phrase matching, page readers, proxy pool and notifiers shared by Leadhowl apps",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": { ".": "./src/index.js", "./*": "./src/*.js" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

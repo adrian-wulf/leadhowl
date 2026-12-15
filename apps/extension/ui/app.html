@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leadhowl</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Leadhowl</div>
+    <nav id="nav">
+      <button data-view="inbox" class="on">Inbox <span id="newBadge" class="badge"></span></button>
+      <button data-view="searches">Phrases &amp; groups</button>
+      <button data-view="settings">Alerts &amp; settings</button>
+    </nav>
+    <div class="scanbox">
+      <span id="scanInfo" class="muted"></span>
+      <button id="scanBtn" class="primary">Scan now</button>
+    </div>
+  </header>
+  <section id="scanPanel" hidden></section>
+  <main id="main"></main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

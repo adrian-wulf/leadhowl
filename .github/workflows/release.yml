@@ -1,0 +1,50 @@
+# Pushing a tag such as v0.1.0 builds the extension and attaches it to a GitHub release as a zip.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # creates the release; no other job in this repository may write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:extension
+      - name: The tag must be "v" + the version in the extension manifest
+        id: version
+        run: |
+          version=$(node -p "require('./apps/extension/manifest.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match apps/extension/manifest.json (expected v$version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Zip the built extension
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cd dist/extension
+          zip -r -X "../../leadhowl-extension-$VERSION.zip" .
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "leadhowl-extension-$VERSION.zip" \
+            --verify-tag \
+            --title "Leadhowl $VERSION" \
+            --notes "What changed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md
+
+          Browser extension without building it: download leadhowl-extension-$VERSION.zip, unzip it, open chrome://extensions, turn on Developer mode and choose Load unpacked."

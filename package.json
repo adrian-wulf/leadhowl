@@ -1,0 +1,20 @@
+{
+  "name": "leadhowl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted lead alerts from Facebook groups, Reddit and other communities. Get a ping when someone asks for what you sell. Read-only, open source.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "author": "Wulf Code it (https://wulf-code.eu)",
+  "repository": { "type": "git", "url": "git+https://github.com/adrian-wulf/leadhowl.git" },
+  "homepage": "https://github.com/adrian-wulf/leadhowl#readme",
+  "bugs": { "url": "https://github.com/adrian-wulf/leadhowl/issues" },
+  "workspaces": ["packages/*", "apps/server", "apps/worker"],
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "build:extension": "node scripts/build-extension.mjs",
+    "dev:server": "npm run dev -w @leadhowl/server",
+    "db:up": "docker compose up -d db"
+  }
+}

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+data/
+
+# Secrets and local settings; only the example is tracked
+.env
+.env.*
+!.env.example
+*.pem
+
+# Exports contain posts and names of other people
+leadhowl*.csv
+leadhowl*.json
+
+*.log
+.DS_Store
+.vscode/
+.idea/

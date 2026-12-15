@@ -1,0 +1,92 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: leadhowl
+      POSTGRES_DB: leadhowl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    ports:
+      # For native runs (npm run dev:server); the server container reaches the database over the compose network.
+      # Set LEADHOWL_DB_PORT in .env when this computer already runs Postgres on 5432.
+      - "127.0.0.1:${LEADHOWL_DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadhowl"]
+      interval: 5s
+      retries: 10
+
+  server:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    # Variables are passed one by one on purpose: an env_file would hand every secret to every container.
+    environment:
+      DATABASE_URL: postgres://leadhowl:${POSTGRES_PASSWORD}@db:5432/leadhowl
+      # Inside the container the server listens on every interface, always on 8787;
+      # LEADHOWL_BIND and PORT below decide where it is published on this computer.
+      HOST: "0.0.0.0"
+      LEADHOWL_SECRET: ${LEADHOWL_SECRET:?set LEADHOWL_SECRET in .env}
+      LEADHOWL_API_TOKEN: ${LEADHOWL_API_TOKEN:?set LEADHOWL_API_TOKEN in .env}
+      # Optional narrower tokens (see .env.example)
+      LEADHOWL_COLLECTOR_TOKEN: ${LEADHOWL_COLLECTOR_TOKEN:-}
+      LEADHOWL_WORKER_TOKEN: ${LEADHOWL_WORKER_TOKEN:-}
+      # Optional AI keys (can also be pasted in the panel)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      # Watchdog (see .env.example)
+      LEADHOWL_STALL_HOURS: ${LEADHOWL_STALL_HOURS:-3}
+      LEADHOWL_HEARTBEAT_URL: ${LEADHOWL_HEARTBEAT_URL:-}
+      LEADHOWL_PUBLIC_SCAN: ${LEADHOWL_PUBLIC_SCAN:-on}
+      # Scanners and proxy checks (see .env.example)
+      LEADHOWL_SOURCES: ${LEADHOWL_SOURCES:-on}
+      LEADHOWL_PROXY_CHECK_MINUTES: ${LEADHOWL_PROXY_CHECK_MINUTES:-10}
+      LEADHOWL_PROXY_CHECK_URL: ${LEADHOWL_PROXY_CHECK_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Where the source of this copy can be downloaded (AGPL); point it at your fork if you changed the code.
+      LEADHOWL_SOURCE_URL: ${LEADHOWL_SOURCE_URL:-https://github.com/adrian-wulf/leadhowl}
+    # Lets the server reach Ollama / LM Studio running on this computer: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      # Local only by default. To reach the panel from other machines set LEADHOWL_BIND=0.0.0.0 in .env
+      # and put HTTPS (a reverse proxy) in front of it. PORT changes the port on this computer only.
+      - "${LEADHOWL_BIND:-127.0.0.1}:${PORT:-8787}:8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  # Optional server-side collector (headless Chromium). Start with: docker compose --profile worker up -d
+  worker:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    depends_on: [server]
+    environment:
+      LEADHOWL_SERVER_URL: http://server:8787
+      # The worker's own token when one is set, else the admin token.
+      LEADHOWL_API_TOKEN: ${LEADHOWL_WORKER_TOKEN:-${LEADHOWL_API_TOKEN}}
+      LEADHOWL_WORKER_NAME: ${LEADHOWL_WORKER_NAME:-worker}
+      LEADHOWL_WORKER_PARALLEL: ${LEADHOWL_WORKER_PARALLEL:-1}
+      # Pace (see .env.example)
+      LEADHOWL_POLL_SECONDS: ${LEADHOWL_POLL_SECONDS:-60}
+      LEADHOWL_SCROLLS: ${LEADHOWL_SCROLLS:-2}
+      LEADHOWL_PAGE_DELAY_MS: ${LEADHOWL_PAGE_DELAY_MS:-4000}
+    shm_size: 1gb
+    restart: unless-stopped
+
+volumes:
+  db:
