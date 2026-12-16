@@ -103,10 +103,13 @@ export function parseHtmlJson(html) {
   return docs;
 }
 
-const decodeEntities = (s) => s
-  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+// One pass, so "&amp;lt;" becomes "&lt;" and not "<"; an invalid code point stays as text.
+const NAMED = { amp: '&', quot: '"', lt: '<', gt: '>' };
+const decodeEntities = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|quot|lt|gt));/gi, (m, h, d, n) => {
+  if (n) return NAMED[n.toLowerCase()];
+  const cp = h ? parseInt(h, 16) : Number(d);
+  return cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+});
 
 /** Group id, name and privacy from a group page. */
 export function parseGroupInfo(html) {

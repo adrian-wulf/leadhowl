@@ -28,7 +28,7 @@ export function startFixture() {
     // A closed group the account is not a member of: a "Join group" page without a feed.
     if (m && m[1] === 'closed') return res.end('<!doctype html><title>Closed group | Facebook</title><div role="main"><h1>Closed group</h1><div role="button">Join group</div></div>');
     if (!m || !POSTS[m[1]]) { res.statusCode = 404; return res.end('<title>Not found</title>'); }
-    const gid = m[1];
+    const gid = encodeURIComponent(m[1]); // only the numeric keys of POSTS get here
     const units = POSTS[gid].map((p) => `
       <div>
         <h2><a href="/groups/${gid}/user/1/">${esc(p.author)}</a></h2>

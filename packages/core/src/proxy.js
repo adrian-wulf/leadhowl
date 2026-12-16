@@ -26,8 +26,9 @@ export function parseProxy(input, extra = {}) {
   }
   const scheme = url.protocol.replace(':', '').toLowerCase();
   if (!SCHEMES.has(scheme)) throw new Error(`Unsupported proxy scheme: ${scheme}`);
-  // URL drops a port that equals the scheme default (http:80), so read it from the input too.
-  const port = Number(url.port || raw.match(/:(\d+)(?:\/.*)?$/)?.[1] || raw.split(':')[1]);
+  // URL drops a port that equals the scheme default (http:80), so read it from the input too:
+  // after the host in the URL form, the second field in host:port:user:pass (never a numeric password).
+  const port = Number(url.port || (/^[a-z0-9]+:\/\//i.test(raw) ? raw.match(/:(\d+)(?:\/|$)/)?.[1] : raw.split(':')[1]));
   if (!url.hostname || !port) throw new Error(`Proxy needs host and port: ${raw}`);
   return {
     id: extra.id ?? `${scheme}://${url.hostname}:${port}`,

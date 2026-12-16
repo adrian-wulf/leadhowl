@@ -125,3 +125,12 @@ test('Discourse, Lemmy and Stack Exchange map posts', async () => {
   assert.equal(s[0].text, 'Leak & drip\n\nHelp');
   assert.equal(s[0].id, 'diy:9');
 });
+
+test('htmlToText: an invalid code point stays as text and hostile markup stays fast', () => {
+  assert.equal(htmlToText('a &#99999999; b'), 'a &#99999999; b');
+  for (const s of ['<'.repeat(50000), '<p'.repeat(50000), '<br '.repeat(50000), ' '.repeat(50000) + 'x']) {
+    const start = performance.now();
+    htmlToText(s);
+    assert.ok(performance.now() - start < 200, JSON.stringify(s.slice(0, 4)));
+  }
+});
