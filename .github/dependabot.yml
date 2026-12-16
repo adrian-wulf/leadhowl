@@ -22,3 +22,10 @@ updates:
         # undici's SOCKS5 support is experimental: its updates come alone, so the proxy tests judge them.
         exclude-patterns: ["undici"]
         update-types: [minor, patch]
+    ignore:
+      # postgres 4 rewrites the driver and is still settling; 3.x is maintained and gets the security fixes.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      # undici 8 changes ProxyAgent tunnelling, turns on HTTP/2 and needs Node 22.19; it needs a code change and a real-world check.
+      - dependency-name: undici
+        update-types: ["version-update:semver-major"]
