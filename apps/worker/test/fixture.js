@@ -35,7 +35,7 @@ export function startFixture() {
         <a role="link" href="/groups/${gid}/posts/${p.id}/">2h</a>
         <div data-ad-rendering-role="story_message"><div dir="auto">${esc(p.text)}</div></div>
       </div>`).join('');
-    res.end(`<!doctype html><title>Group ${gid} | Facebook</title><div role="main"><div role="feed">${units}</div></div>`);
+    res.end(`<!doctype html><title>Group ${esc(gid)} | Facebook</title><div role="main"><div role="feed">${units}</div></div>`);
   });
   const host = process.env.FIXTURE_HOST || '127.0.0.1';
   return new Promise((ok) => server.listen(Number(process.env.FIXTURE_PORT || 0), host, () => ok({ server, hits, url: `http://127.0.0.1:${server.address().port}` })));

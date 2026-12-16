@@ -266,7 +266,7 @@ export function buildApp({ sql, secret, apiToken, collectorToken = '', workerTok
     if (!apiKey && !p.noKey && keyUnreadable(ai, provider, secret)) return reply.code(400).send({ error: 'key-unreadable' });
     if (!apiKey && !p.noKey && !p.optionalKey) return reply.code(400).send({ error: 'key-missing' });
     try {
-      return { models: await listModels({ provider, apiKey, baseUrl: req.body?.baseUrl ?? (provider === ai.provider ? ai.baseUrl : '') }) };
+      return { models: await listModels({ provider, apiKey, baseUrl: req.body?.baseUrl != null ? String(req.body.baseUrl).slice(0, 500) : (provider === ai.provider ? ai.baseUrl : '') }) };
     } catch (e) {
       return reply.code(502).send({ error: e.message });
     }
@@ -359,7 +359,11 @@ export function failureCounter({ windowMs = 10 * 60_000, max = 5000, now = Date.
 // Show a proxy line in errors without its password.
 export function describeLine(line) {
   const raw = String(line).trim();
-  if (raw.includes('://')) return raw.replace(/:\/\/([^:@/]*):[^@]*@/, '://$1:***@');
+  if (raw.includes('://')) {
+    // Everything from the colon after the user name up to the last '@' (a password may contain '@').
+    const at = raw.lastIndexOf('@'), colon = raw.indexOf(':', raw.indexOf('://') + 3);
+    return colon > -1 && colon < at ? `${raw.slice(0, colon + 1)}***${raw.slice(at)}` : raw;
+  }
   const parts = raw.split(':');
   if (raw.includes('@')) return raw.replace(/^([^:@]*):[^@]*@/, '$1:***@'); // user:pass@host:port
   return parts.length > 3 ? [...parts.slice(0, 3), '***'].join(':') : raw;

@@ -146,3 +146,11 @@ test('every extension string exists in English and in Polish', async () => {
     assert.match(d.apiTokenHint, /LEADHOWL_COLLECTOR_TOKEN.*LEADHOWL_API_TOKEN/);
   }
 });
+
+test('host:80:user:pass keeps port 80 even when the password is a number', () => {
+  assert.equal(parseProxy('h:80:user:12345').port, 80);
+  assert.equal(parseProxy('h:80:12345').port, 80);
+  assert.equal(parseProxy('http://u:1@h:80').port, 80);
+  assert.equal(parseProxy('https://h:443').port, 443);
+  assert.equal(parseProxy('proxy.example.com:8000:user:pass').port, 8000);
+});

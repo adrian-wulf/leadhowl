@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { postsFromGroupHtml, extractPosts } from '../src/fbdata.js';
+import { postsFromGroupHtml, extractPosts, parseGroupInfo } from '../src/fbdata.js';
 import { groupHtml } from './fixtures.js';
 
 test('reads posts, authors, times and permalinks from the JSON in a group page', () => {
@@ -46,4 +46,9 @@ test('a hostile page is parsed in bounded time', () => {
   assert.ok(timed(() => postsFromGroupHtml(`<script type="application/json">${nested}</script>`, 'https://www.facebook.com/groups/1')) < 30_000);
   // A very large flat array used to overflow the call stack when spread into push().
   assert.doesNotThrow(() => extractPosts(new Array(1_000_000).fill(0)));
+});
+
+test('entities in the group name are decoded once, and a bad code point does not throw', () => {
+  assert.equal(parseGroupInfo('<title>A &amp;lt;b&amp;gt; &#38;quot; | Facebook</title>').name, 'A &lt;b&gt; &quot;');
+  assert.doesNotThrow(() => parseGroupInfo('<title>Bad &#x110000; | Facebook</title>'));
 });
