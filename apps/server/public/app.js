@@ -568,7 +568,7 @@ const CHANNEL_FIELDS = {
   telegram: [['token', 'password', '123456:ABC…'], ['chatId', 'text', '123456789 / -1001234567890']],
   discord: [['url', 'password', 'https://discord.com/api/webhooks/…']],
   slack: [['url', 'password', 'https://hooks.slack.com/services/…']],
-  ntfy: [['url', 'text', 'https://ntfy.sh/leadhowl-8f3k2x9q'], ['token', 'password', 'tk_… (optional)']],
+  ntfy: [['url', 'text', 'https://ntfy.sh/your-long-random-topic'], ['token', 'password', 'tk_… (optional)']],
   webhook: [['url', 'password', 'https://hook.eu1.make.com/…'], ['headerName', 'text', 'X-Api-Key (optional)'], ['headerValue', 'password', '']],
   openbot: [['url', 'text', 'https://hooks.openbot.run/…'], ['secret', 'password', 'whsec_…'], ['batch', 'checkbox', '']],
   email: [['host', 'text', 'smtp.gmail.com'], ['port', 'number', '587'], ['secure', 'checkbox', ''], ['user', 'text', ''], ['pass', 'password', ''], ['from', 'text', 'leads@example.com'], ['to', 'text', 'me@example.com']],

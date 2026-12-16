@@ -62,5 +62,5 @@ test('labels and hints added for deleting leads, the footer and ntfy', () => {
     assert.match(inLang(l, 'aiOllamaHint'), /OLLAMA_HOST=0\.0\.0\.0/);
     assert.match(inLang(l, 'ntfyHint'), /ntfy/);
   }
-  assert.match(read('../public/app.js'), /https:\/\/ntfy\.sh\/leadhowl-8f3k2x9q/);
+  assert.match(read('../public/app.js'), /https:\/\/ntfy\.sh\/your-long-random-topic/);
 });

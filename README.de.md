@@ -318,7 +318,7 @@ Panel → **Alerts** → **Add channel**. Leg so viele Kanäle an, wie du willst
 | Telegram | Bot-Token von [@BotFather](https://t.me/BotFather), dann **Detect chat** (privater Chat oder Gruppe) |
 | Discord | Webhook-URL des Kanals (Channel settings → Integrations → Webhooks) |
 | Slack | URL eines Incoming Webhook |
-| ntfy (Push aufs Handy) | Topic-URL, zum Beispiel `https://ntfy.sh/leadhowl-8f3k2x9q`, und ein Zugangstoken für ein geschütztes Topic |
+| ntfy (Push aufs Handy) | Topic-URL, zum Beispiel `https://ntfy.sh/your-long-random-topic`, und ein Zugangstoken für ein geschütztes Topic |
 | Webhook | beliebige URL; optional Name und Wert eines Headers (zum Beispiel für die Authentifizierung); siehe [Webhook-Payload](#webhook-payload) |
 | OpenBot | URL und Signing-Secret einer Webhook-Routine auf [OpenBot](https://openbot.run); optional ein Event pro Scan |
 | E-Mail (SMTP) | SMTP-Host, Port, TLS, Benutzer, Passwort, Absender, Empfänger; eine E-Mail pro Stapel von Leads |

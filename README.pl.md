@@ -315,7 +315,7 @@ Panel → **Powiadomienia** → **Dodaj kanał**. Kanałów możesz dodać dowol
 | Telegram | token bota od [@BotFather](https://t.me/BotFather), potem **Wykryj czat** (czat prywatny albo grupa) |
 | Discord | adres URL webhooka kanału (Ustawienia kanału → Integracje → Webhooki) |
 | Slack | adres URL incoming webhooka |
-| ntfy (push na telefon) | adres URL tematu, na przykład `https://ntfy.sh/leadhowl-8f3k2x9q`, oraz token dostępu do chronionego tematu |
+| ntfy (push na telefon) | adres URL tematu, na przykład `https://ntfy.sh/your-long-random-topic`, oraz token dostępu do chronionego tematu |
 | Webhook | dowolny adres URL; opcjonalnie nazwa i wartość nagłówka (na przykład do uwierzytelniania); zobacz [Treść webhooka](#treść-webhooka) |
 | OpenBot | adres URL i sekret podpisu rutyny z webhookiem w [OpenBot](https://openbot.run); opcjonalnie jedno zdarzenie na skan |
 | E-mail (SMTP) | serwer SMTP, port, TLS, użytkownik, hasło, nadawca, odbiorca; jeden e-mail na paczkę leadów |
