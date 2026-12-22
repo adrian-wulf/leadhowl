@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@leadhowl/core": "0.1.0",
-    "playwright-core": "1.66.0",
+    "playwright-core": "1.66.1",
     "proxy-chain": "3.0.4"
   }
 }
